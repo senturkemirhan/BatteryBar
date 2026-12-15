@@ -1,0 +1,81 @@
+{
+  "compxDevices": [
+    {
+      "vendorId": "3554",
+      "productId": "F58A",
+      "name": "VXE Dragonfly R1 Wireless",
+      "kind": "Mouse",
+      "usagePage": "FF02",
+      "reportLength": 17,
+      "reportId": "08",
+      "useVoltageFor1Percent": true
+    },
+    {
+      "vendorId": "373B",
+      "productId": "1085",
+      "name": "VXE Dragonfly R1 SE+",
+      "kind": "Mouse",
+      "usagePage": "FF02",
+      "reportLength": 17,
+      "reportId": "08",
+      "useVoltageFor1Percent": true
+    },
+    {
+      "vendorId": "3554",
+      "productId": "F58B",
+      "name": "VXE / ATK Wireless Mouse",
+      "kind": "Mouse",
+      "usagePage": "FF02",
+      "reportLength": 17,
+      "reportId": "08",
+      "useVoltageFor1Percent": true
+    }
+  ],
+  "customHidRules": [
+    {
+      "vendorId": "3537",
+      "productId": "1098",
+      "name": "GameSir Nova 2 Lite",
+      "kind": "Gamepad",
+      "usagePage": "FF7A",
+      "reportLength": 65,
+      "queryHex": "00 01 01",
+      "expectedPrefixHex": "00 01",
+      "batteryByteIndex": 18,
+      "chargingSentinelValue": 255
+    },
+    {
+      "vendorId": "3537",
+      "productId": "100F",
+      "name": "GameSir T4N2 / Nova 2",
+      "kind": "Gamepad",
+      "usagePage": "FF7A",
+      "reportLength": 65,
+      "queryHex": "00 01 01",
+      "expectedPrefixHex": "00 01",
+      "batteryByteIndex": 18,
+      "chargingSentinelValue": 255
+    }
+  ],
+  "bluetoothAliases": {
+    "BT5.0 KB": "Hawk H255 (BT5.0 KB)"
+  },
+  "knownUnsupportedOrPassive": [
+    {
+      "vendorId": "32C2",
+      "productId": "0018",
+      "name": "Hawk H255 (HS6209 2.4G)",
+      "kind": "Keyboard",
+      "usagePage": "FFB5",
+      "note": "2.4 GHz alıcı (HS6209 0xFFB5) belgelenmemiş; Bluetooth modunda veya HID Tanılama ile kontrol edin."
+    },
+    {
+      "vendorId": "3537",
+      "productId": "1040",
+      "name": "GameSir Nova Lite (2.4G)",
+      "kind": "Gamepad",
+      "usagePage": "FF7A",
+      "note": "2.4 GHz XInput alıcı firmware'i pil raporuna yanıt vermiyor; Bluetooth veya kablo/DS4 modu denenebilir."
+    }
+  ]
+}

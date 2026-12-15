@@ -1,0 +1,175 @@
+<Window x:Class="BatteryBar.UI.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="BatteryBar — Ayarlar"
+        Width="460" Height="610"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize"
+        Background="#18191E"
+        Foreground="White"
+        Closing="Window_Closing">
+    <Window.Resources>
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="#252730"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="#454958"/>
+            <Setter Property="CaretBrush" Value="White"/>
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#2B2E38"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="#454958"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style TargetType="ComboBoxItem">
+            <Setter Property="Foreground" Value="Black"/>
+        </Style>
+    </Window.Resources>
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
+            <StackPanel>
+                <TextBlock Text="Cihaz Kutuları ve Görünüm (Canlı Önizleme)"
+                           FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10"/>
+
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="150"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Kutu renk teması:" VerticalAlignment="Center"/>
+                    <ComboBox x:Name="ThemeCombo" Grid.Column="1" Foreground="Black" SelectionChanged="AnyVisualControl_Changed">
+                        <ComboBoxItem Content="Koyu (Varsayılan)" Tag="Dark"/>
+                        <ComboBoxItem Content="Tam Siyah" Tag="Black"/>
+                        <ComboBoxItem Content="Açık / Buzlu" Tag="Light"/>
+                    </ComboBox>
+                </Grid>
+
+                <!-- Background Opacity -->
+                <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="52"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Kutu arka plan şeffaflığı (0 = tamamen şeffaf):" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="BgOpacityLabel" Grid.Column="1" Text="52%" HorizontalAlignment="Right" FontWeight="SemiBold"/>
+                </Grid>
+                <Slider x:Name="BgOpacitySlider" Minimum="0" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True"
+                        Margin="0,0,0,10" ValueChanged="AnyVisualControl_Changed"/>
+
+                <!-- Border Opacity -->
+                <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="52"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Kutu kenarlık şeffaflığı (0 = kenarlık yok):" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="BorderOpacityLabel" Grid.Column="1" Text="16%" HorizontalAlignment="Right" FontWeight="SemiBold"/>
+                </Grid>
+                <Slider x:Name="BorderOpacitySlider" Minimum="0" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True"
+                        Margin="0,0,0,10" ValueChanged="AnyVisualControl_Changed"/>
+
+                <!-- Corner Radius -->
+                <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="52"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Köşe yuvarlaklığı:" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="RadiusLabel" Grid.Column="1" Text="6 px" HorizontalAlignment="Right" FontWeight="SemiBold"/>
+                </Grid>
+                <Slider x:Name="RadiusSlider" Minimum="0" Maximum="14" TickFrequency="1" IsSnapToTickEnabled="True"
+                        Margin="0,0,0,10" ValueChanged="AnyVisualControl_Changed"/>
+
+                <!-- Box Spacing -->
+                <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="52"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Kutular arası boşluk:" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="SpacingLabel" Grid.Column="1" Text="6 px" HorizontalAlignment="Right" FontWeight="SemiBold"/>
+                </Grid>
+                <Slider x:Name="SpacingSlider" Minimum="0" Maximum="20" TickFrequency="1" IsSnapToTickEnabled="True"
+                        Margin="0,0,0,10" ValueChanged="AnyVisualControl_Changed"/>
+
+                <!-- Box Padding X -->
+                <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="52"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Kutu içi yatay dolgu:" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="PaddingXLabel" Grid.Column="1" Text="8 px" HorizontalAlignment="Right" FontWeight="SemiBold"/>
+                </Grid>
+                <Slider x:Name="PaddingXSlider" Minimum="2" Maximum="16" TickFrequency="1" IsSnapToTickEnabled="True"
+                        Margin="0,0,0,10" ValueChanged="AnyVisualControl_Changed"/>
+
+                <!-- Font Size -->
+                <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="52"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Yazı ve ikon boyutu:" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="FontSizeLabel" Grid.Column="1" Text="12.5 px" HorizontalAlignment="Right" FontWeight="SemiBold"/>
+                </Grid>
+                <Slider x:Name="FontSizeSlider" Minimum="10" Maximum="16" TickFrequency="0.5" IsSnapToTickEnabled="True"
+                        Margin="0,0,0,14" ValueChanged="AnyVisualControl_Changed"/>
+
+                <Separator Background="#30FFFFFF" Margin="0,0,0,12"/>
+                <TextBlock Text="Genel ve Pil Ayarları" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10"/>
+
+                <CheckBox x:Name="ShowOverlayCheck" Content="Görev çubuğunda cihaz kutularını göster" Foreground="White" Margin="0,0,0,8" Checked="AnyVisualControl_Changed" Unchecked="AnyVisualControl_Changed"/>
+                <CheckBox x:Name="ShowTrayCheck" Content="Sistem tepsisinde uygulama ikonunu göster" Foreground="White" Margin="0,0,0,8"/>
+                <CheckBox x:Name="Use1PctCheck" Content="VXE / CompX farelerde voltajdan %1 hassasiyet hesapla" Foreground="White" Margin="0,0,0,8"/>
+                <CheckBox x:Name="ShowUnsupportedCheck" Content="Desteklenmeyen aygıtları göster" Foreground="White" Margin="0,0,0,8" Checked="AnyVisualControl_Changed" Unchecked="AnyVisualControl_Changed"/>
+                <CheckBox x:Name="AutoStartCheck" Content="Windows ile otomatik başlat" Foreground="White" Margin="0,0,0,8"/>
+                <CheckBox x:Name="NotifyLowCheck" Content="Düşük pilde bildirim göster" Foreground="White" Margin="0,0,0,10"/>
+
+                <Grid Margin="0,4,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="90"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Düşük pil eşiği (%):" VerticalAlignment="Center"/>
+                    <TextBox x:Name="ThresholdBox" Grid.Column="1" Padding="6,3"/>
+                </Grid>
+
+                <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="90"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Yenileme aralığı (saniye):" VerticalAlignment="Center"/>
+                    <TextBox x:Name="IntervalBox" Grid.Column="1" Padding="6,3"/>
+                </Grid>
+
+                <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="90"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Görev çubuğu yatay ince ayar (px):" VerticalAlignment="Center"/>
+                    <TextBox x:Name="OffsetXBox" Grid.Column="1" Padding="6,3" TextChanged="OffsetXBox_TextChanged"/>
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Grid Grid.Row="1" Margin="0,12,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+                <Button Content="Varsayılana Sıfırla" Padding="12,6" Click="ResetDefaults_Click"/>
+                <TextBlock x:Name="SaveStatusText" Foreground="#4ADE80" FontSize="12" FontWeight="SemiBold"
+                           VerticalAlignment="Center" Margin="10,0,0,0"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Kapat" Padding="14,6" Margin="0,0,8,0" Click="Cancel_Click"/>
+                <Button Content="Kaydet" Padding="16,6" Click="Save_Click"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

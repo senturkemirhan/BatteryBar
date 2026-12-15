@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>BatteryBar</AssemblyName>
+    <RootNamespace>BatteryBar</RootNamespace>
+    <Version>0.1.0</Version>
+    <Authors>BatteryBar Contributors</Authors>
+    <Description>Lightweight Windows 11 taskbar and system-tray battery monitor for wireless mice, keyboards, and gamepads with 1% voltage curve precision.</Description>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>false</SelfContained>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <ApplicationIcon>Assets\BatteryBar.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="BatteryBar.Tests" />
+    <EmbeddedResource Include="Assets\BatteryBar.ico" />
+    <EmbeddedResource Include="devices.json" />
+    <None Update="devices.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+</Project>

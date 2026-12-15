@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.cache
+publish/
+publish*/
+artifacts/
+*.log
+settings.local.json
