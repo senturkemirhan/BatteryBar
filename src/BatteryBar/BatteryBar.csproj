@@ -8,7 +8,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>BatteryBar</AssemblyName>
     <RootNamespace>BatteryBar</RootNamespace>
-    <Version>0.1.1</Version>
+    <Version>0.1.2</Version>
     <Authors>BatteryBar Contributors</Authors>
     <Description>Lightweight Windows 11 taskbar and system-tray battery monitor for wireless mice, keyboards, and gamepads with 1% voltage curve precision.</Description>
     <PublishSingleFile>true</PublishSingleFile>

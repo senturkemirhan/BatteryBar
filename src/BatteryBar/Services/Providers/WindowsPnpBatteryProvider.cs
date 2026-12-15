@@ -13,10 +13,11 @@ public sealed class WindowsPnpBatteryProvider : IBatteryProvider
     private const uint DIGCF_PRESENT = 0x02;
     private const uint DIGCF_ALLCLASSES = 0x04;
     private const uint DEVPROP_TYPE_BYTE = 0x00000003;
-    private const uint DEVPROP_TYPE_UINT32 = 0x00000007;
     private const uint DEVPROP_TYPE_INT32 = 0x00000006;
-    private const uint DEVPROP_TYPE_STRING = 0x00000012;
+    private const uint DEVPROP_TYPE_UINT32 = 0x00000007;
     private const uint DEVPROP_TYPE_GUID = 0x0000000D;
+    private const uint DEVPROP_TYPE_BOOLEAN = 0x00000011;
+    private const uint DEVPROP_TYPE_STRING = 0x00000012;
 
     [StructLayout(LayoutKind.Sequential)]
     private struct SP_DEVINFO_DATA
@@ -68,6 +69,12 @@ public sealed class WindowsPnpBatteryProvider : IBatteryProvider
     {
         fmtid = new Guid("8C7ED206-3F8A-4827-B3AB-AE9E1FAEFC6C"),
         pid = 2
+    };
+
+    private static readonly DEVPROPKEY DEVPKEY_Device_IsConnected = new()
+    {
+        fmtid = new Guid("83DA6326-97A6-4088-9453-A1923F573B29"),
+        pid = 15
     };
 
     [DllImport("setupapi.dll", SetLastError = true, CharSet = CharSet.Auto)]
@@ -136,6 +143,13 @@ public sealed class WindowsPnpBatteryProvider : IBatteryProvider
                         continue;
                     }
 
+                    // Paired BLE devices remain "present" in PnP with a stale cached battery % even when disconnected.
+                    bool? isConnected = ReadBoolProperty(devInfo, ref devData, DEVPKEY_Device_IsConnected);
+                    if (isConnected == false)
+                    {
+                        continue;
+                    }
+
                     string? containerKey = ReadGuidProperty(devInfo, ref devData, DEVPKEY_Device_ContainerId)?.ToString();
                     string name = ReadStringProperty(devInfo, ref devData, DEVPKEY_Device_FriendlyName)
                         ?? ReadStringProperty(devInfo, ref devData, DEVPKEY_Device_DeviceDesc)
@@ -148,8 +162,8 @@ public sealed class WindowsPnpBatteryProvider : IBatteryProvider
                         continue;
                     }
 
-                    int? state = ReadIntProperty(devInfo, ref devData, DEVPKEY_Device_BatteryPlusCharging_State);
-                    bool isCharging = state == 1;
+                    bool isCharging = ReadBoolProperty(devInfo, ref devData, DEVPKEY_Device_BatteryPlusCharging_State) == true
+                        || ReadIntProperty(devInfo, ref devData, DEVPKEY_Device_BatteryPlusCharging_State) == 1;
 
                     results.Add(new DeviceBatteryInfo
                     {
@@ -174,6 +188,21 @@ public sealed class WindowsPnpBatteryProvider : IBatteryProvider
 
             return results;
         }, ct);
+    }
+
+    private static bool? ReadBoolProperty(IntPtr devInfo, ref SP_DEVINFO_DATA devData, DEVPROPKEY key)
+    {
+        var buf = new byte[16];
+        if (!SetupDiGetDevicePropertyW(devInfo, ref devData, ref key, out uint propType, buf, (uint)buf.Length, out uint reqSize, 0))
+        {
+            return null;
+        }
+
+        if (propType == DEVPROP_TYPE_BOOLEAN && reqSize >= 1)
+        {
+            return buf[0] != 0;
+        }
+        return null;
     }
 
     private static int? ReadIntProperty(IntPtr devInfo, ref SP_DEVINFO_DATA devData, DEVPROPKEY key)

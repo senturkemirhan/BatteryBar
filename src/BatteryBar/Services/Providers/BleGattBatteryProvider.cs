@@ -7,25 +7,22 @@ using BatteryBar.Models;
 namespace BatteryBar.Services.Providers;
 
 /// <summary>
-/// Queries paired Bluetooth Low Energy (BLE) devices directly for GATT Battery Service (0x180F)
-/// and Battery Level Characteristic (0x2A19), catching keyboards/mice/gamepads that Windows PnP hides.
+/// Queries connected Bluetooth Low Energy (BLE) devices directly for GATT Battery Service (0x180F)
+/// and Battery Level Characteristic (0x2A19). Checks connection state on every poll and throttles
+/// GATT reads per device to avoid draining peripheral batteries.
 /// </summary>
 public sealed class BleGattBatteryProvider : IBatteryProvider
 {
-    private DateTimeOffset _lastPoll = DateTimeOffset.MinValue;
-    private IReadOnlyList<DeviceBatteryInfo> _cached = [];
+    private readonly Dictionary<string, (DateTimeOffset LastRead, DeviceBatteryInfo Info)> _perDeviceCache =
+        new(StringComparer.OrdinalIgnoreCase);
 
     public string Name => "BLE GATT (0x180F)";
 
     public async Task<IReadOnlyList<DeviceBatteryInfo>> PollAsync(CancellationToken ct)
     {
-        // BLE GATT polling does not need to run every 2 seconds; throttle to 20s to save battery on peripherals.
-        if (DateTimeOffset.UtcNow - _lastPoll < TimeSpan.FromSeconds(20))
-        {
-            return _cached;
-        }
-
         var results = new List<DeviceBatteryInfo>();
+        var connectedIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
         try
         {
             string selector = BluetoothLEDevice.GetDeviceSelectorFromConnectionStatus(BluetoothConnectionStatus.Connected);
@@ -34,6 +31,14 @@ public sealed class BleGattBatteryProvider : IBatteryProvider
             foreach (var devInfo in devices)
             {
                 ct.ThrowIfCancellationRequested();
+                connectedIds.Add(devInfo.Id);
+
+                if (_perDeviceCache.TryGetValue(devInfo.Id, out var cached) &&
+                    DateTimeOffset.UtcNow - cached.LastRead < TimeSpan.FromSeconds(20))
+                {
+                    results.Add(cached.Info);
+                    continue;
+                }
 
                 using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
                 cts.CancelAfter(2500);
@@ -41,7 +46,7 @@ public sealed class BleGattBatteryProvider : IBatteryProvider
                 try
                 {
                     using var bleDevice = await BluetoothLEDevice.FromIdAsync(devInfo.Id).AsTask(cts.Token);
-                    if (bleDevice is null)
+                    if (bleDevice is null || bleDevice.ConnectionStatus != BluetoothConnectionStatus.Connected)
                     {
                         continue;
                     }
@@ -67,7 +72,7 @@ public sealed class BleGattBatteryProvider : IBatteryProvider
                             {
                                 using var reader = DataReader.FromBuffer(readResult.Value);
                                 int pct = Math.Clamp((int)reader.ReadByte(), 0, 100);
-                                results.Add(new DeviceBatteryInfo
+                                var info = new DeviceBatteryInfo
                                 {
                                     DeviceId = $"BLE:{bleDevice.BluetoothAddress:X12}",
                                     DisplayName = string.IsNullOrWhiteSpace(bleDevice.Name) ? devInfo.Name : bleDevice.Name,
@@ -77,7 +82,9 @@ public sealed class BleGattBatteryProvider : IBatteryProvider
                                     Percentage = pct,
                                     StatusNote = "BLE GATT 0x180F",
                                     LastUpdated = DateTimeOffset.UtcNow
-                                });
+                                };
+                                _perDeviceCache[devInfo.Id] = (DateTimeOffset.UtcNow, info);
+                                results.Add(info);
                                 break;
                             }
                         }
@@ -92,14 +99,17 @@ public sealed class BleGattBatteryProvider : IBatteryProvider
                     // Device may be momentarily unreachable.
                 }
             }
+
+            foreach (var staleId in _perDeviceCache.Keys.Where(k => !connectedIds.Contains(k)).ToList())
+            {
+                _perDeviceCache.Remove(staleId);
+            }
         }
         catch
         {
             // Bluetooth radio may be disabled.
         }
 
-        _cached = results;
-        _lastPoll = DateTimeOffset.UtcNow;
         return results;
     }
 }
