@@ -24,7 +24,11 @@ public partial class DiagnosticWindow : Window
     private void LoadReportAndInterfaces()
     {
         OutputBox.Text = HidDiagnosticService.BuildHardwareReport();
-        var items = HidNative.EnumerateDevices()
+        var allDevices = HidNative.EnumerateDevices();
+        bool hasOnMicro = allDevices.Any(d => d.VendorId == 0x32C2 && d.UsagePage == 0xFFB5);
+        OnMicroButton.Visibility = hasOnMicro ? Visibility.Visible : Visibility.Collapsed;
+
+        var items = allDevices
             .Where(d => d.UsagePage >= 0xFF00 || d.InputReportLength > 0)
             .OrderByDescending(d => d.UsagePage >= 0xFF00)
             .ThenBy(d => d.VendorId)
@@ -64,6 +68,22 @@ public partial class DiagnosticWindow : Window
         finally
         {
             SniffButton.IsEnabled = true;
+        }
+    }
+
+    private async void BleButton_Click(object sender, RoutedEventArgs e)
+    {
+        BleButton.IsEnabled = false;
+        OutputBox.AppendText("\r\n\r\n--- BLE GATT Taraması ---\r\n");
+        try
+        {
+            string res = await HidDiagnosticService.DumpBleGattAsync(CancellationToken.None);
+            OutputBox.AppendText(string.IsNullOrWhiteSpace(res) ? "Bağlı BLE aygıt bulunamadı.\r\n" : res + "\r\n");
+            OutputBox.ScrollToEnd();
+        }
+        finally
+        {
+            BleButton.IsEnabled = true;
         }
     }
 

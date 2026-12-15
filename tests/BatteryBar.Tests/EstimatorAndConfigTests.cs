@@ -140,4 +140,36 @@ public class EstimatorAndConfigTests
         Assert.Single(showUnsupportedOnly);
         Assert.Equal("K1", showUnsupportedOnly[0].DeviceId);
     }
+
+    [Fact]
+    public void RealtekMchose_BuildsQueryAndDecodesInvertedFeatureReport()
+    {
+        var query = RealtekMchoseProvider.BuildFeatureQuery(65);
+        Assert.Equal(65, query.Length);
+        Assert.Equal(0x11, query[0]);
+        Assert.Equal(0xF9, query[1]);
+        Assert.All(query.Skip(2), b => Assert.Equal(0xFF, b));
+
+        // Decoded bytes 1..11: 01 00 62 47 00 00 00 06 09 50 01 (80%, charging)
+        var raw = new byte[65];
+        raw[0] = 0x11;
+        byte[] plain = [0x01, 0x00, 0x62, 0x47, 0x00, 0x00, 0x00, 0x06, 0x09, 0x50, 0x01];
+        for (int i = 0; i < plain.Length; i++)
+        {
+            raw[i + 1] = (byte)(plain[i] ^ 0xFF);
+        }
+
+        var parsed = RealtekMchoseProvider.ParseFeatureResponse(raw);
+        Assert.NotNull(parsed);
+        Assert.Equal(80, parsed!.Value.Percentage);
+        Assert.True(parsed.Value.IsCharging);
+
+        // Zeroed sleep response returns null
+        var sleeping = new byte[65];
+        sleeping[0] = 0x11;
+        sleeping[8] = 0x06 ^ 0xFF;
+        sleeping[9] = 0x00 ^ 0xFF;
+        sleeping[10] = 0x00 ^ 0xFF;
+        Assert.Null(RealtekMchoseProvider.ParseFeatureResponse(sleeping));
+    }
 }

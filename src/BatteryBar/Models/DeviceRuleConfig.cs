@@ -8,6 +8,7 @@ namespace BatteryBar.Models;
 public sealed class DeviceDatabaseConfig
 {
     public List<CompxDeviceEntry> CompxDevices { get; set; } = [];
+    public List<RealtekMchoseEntry> RealtekMchoseDevices { get; set; } = [];
     public List<CustomHidRuleEntry> CustomHidRules { get; set; } = [];
     public Dictionary<string, string> BluetoothAliases { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public List<KnownHardwareEntry> KnownUnsupportedOrPassive { get; set; } = [];
@@ -115,6 +116,19 @@ public sealed class CustomHidRuleEntry
         }
         return [.. list];
     }
+}
+
+public sealed class RealtekMchoseEntry
+{
+    public string VendorId { get; set; } = "";
+    public string ProductId { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string Kind { get; set; } = "Mouse";
+    public string UsagePage { get; set; } = "FF01";
+
+    public ushort Vid => CompxDeviceEntry.ParseHex(VendorId);
+    public ushort Pid => CompxDeviceEntry.ParseHex(ProductId);
+    public ushort UsagePageValue => CompxDeviceEntry.ParseHex(UsagePage);
 }
 
 public sealed class KnownHardwareEntry

@@ -47,6 +47,7 @@ public partial class App : Application
         IBatteryProvider[] providers =
         [
             new CompxHidProvider(deviceDb, estimator, () => _settings),
+            new RealtekMchoseProvider(deviceDb),
             new WindowsPnpBatteryProvider(),
             new BleGattBatteryProvider(),
             new CustomJsonHidProvider(deviceDb)

@@ -29,9 +29,10 @@
                    FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8"/>
 
         <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
-            <ComboBox x:Name="InterfaceCombo" Width="340" Foreground="Black" Margin="0,0,8,0"/>
+            <ComboBox x:Name="InterfaceCombo" Width="320" Foreground="Black" Margin="0,0,8,0"/>
             <Button x:Name="SniffButton" Content="5 sn Pasif Dinle" Padding="10,5" Margin="0,0,6,0" Click="SniffButton_Click"/>
-            <Button x:Name="OnMicroButton" Content="32C2 B5-01 Test" Padding="10,5" Margin="0,0,6,0" Click="OnMicroButton_Click"/>
+            <Button x:Name="BleButton" Content="BLE Tara" Padding="10,5" Margin="0,0,6,0" Click="BleButton_Click"/>
+            <Button x:Name="OnMicroButton" Content="32C2 B5-01 Test" Padding="10,5" Margin="0,0,6,0" Visibility="Collapsed" Click="OnMicroButton_Click"/>
             <Button Content="Yenile" Padding="10,5" Click="RefreshList_Click"/>
         </StackPanel>
 

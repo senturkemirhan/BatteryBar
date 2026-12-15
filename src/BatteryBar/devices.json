@@ -31,6 +31,22 @@
       "useVoltageFor1Percent": true
     }
   ],
+  "realtekMchoseDevices": [
+    {
+      "vendorId": "0BDA",
+      "productId": "4762",
+      "name": "MCHOSE A5 Ultra / Realtek Wireless",
+      "kind": "Mouse",
+      "usagePage": "FF01"
+    },
+    {
+      "vendorId": "3837",
+      "productId": "100C",
+      "name": "MCHOSE Wireless Mouse",
+      "kind": "Mouse",
+      "usagePage": "FF01"
+    }
+  ],
   "customHidRules": [
     {
       "vendorId": "3537",

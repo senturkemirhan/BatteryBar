@@ -104,6 +104,9 @@ public static class HidNative
     [DllImport("hid.dll")]
     private static extern bool HidD_GetFeature(SafeFileHandle hidDeviceObject, byte[] reportBuffer, int reportBufferLength);
 
+    [DllImport("hid.dll")]
+    private static extern bool HidD_SetFeature(SafeFileHandle hidDeviceObject, byte[] reportBuffer, int reportBufferLength);
+
     [DllImport("setupapi.dll", SetLastError = true, CharSet = CharSet.Auto)]
     private static extern IntPtr SetupDiGetClassDevs(ref Guid classGuid, IntPtr enumerator, IntPtr hwndParent, uint flags);
 
@@ -223,6 +226,9 @@ public static class HidNative
         report[0] = reportId;
         return HidD_GetFeature(handle, report, length);
     }
+
+    public static bool TrySetFeatureReport(SafeFileHandle handle, byte[] report) =>
+        HidD_SetFeature(handle, report, report.Length);
 
     public static bool WriteOverlapped(SafeFileHandle handle, byte[] payload, int timeoutMs = 500)
     {
