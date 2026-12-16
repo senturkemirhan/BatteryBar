@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
@@ -19,13 +20,24 @@ public partial class TaskbarOverlayWindow : Window
     private const int GWL_EXSTYLE = -20;
     private const int WS_EX_TOOLWINDOW = 0x00000080;
     private const int WS_EX_NOACTIVATE = 0x08000000;
+    private const uint MONITOR_DEFAULTTONEAREST = 0x00000002;
+    private const int DWMWA_EXTENDED_FRAME_BOUNDS = 9;
     private static readonly IntPtr HWND_TOPMOST = new(-1);
     private const uint SWP_NOMOVE = 0x0002;
     private const uint SWP_NOSIZE = 0x0001;
     private const uint SWP_NOACTIVATE = 0x0010;
 
     [StructLayout(LayoutKind.Sequential)]
-    private struct RECT { public int Left, Top, Right, Bottom; }
+    internal struct RECT { public int Left, Top, Right, Bottom; }
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)]
+    private struct MONITORINFO
+    {
+        public int cbSize;
+        public RECT rcMonitor;
+        public RECT rcWork;
+        public uint dwFlags;
+    }
 
     private enum QUERY_USER_NOTIFICATION_STATE
     {
@@ -45,7 +57,31 @@ public partial class TaskbarOverlayWindow : Window
     private static extern IntPtr FindWindowEx(IntPtr hwndParent, IntPtr hwndChildAfter, string? lpszClass, string? lpszWindow);
 
     [DllImport("user32.dll")]
+    private static extern IntPtr GetForegroundWindow();
+
+    [DllImport("user32.dll")]
+    private static extern bool IsWindowVisible(IntPtr hWnd);
+
+    [DllImport("user32.dll")]
+    private static extern bool IsIconic(IntPtr hWnd);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetClassName(IntPtr hWnd, StringBuilder lpClassName, int nMaxCount);
+
+    [DllImport("user32.dll")]
+    private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint dwFlags);
+
+    [DllImport("user32.dll", CharSet = CharSet.Auto)]
+    private static extern bool GetMonitorInfo(IntPtr hMonitor, ref MONITORINFO lpmi);
+
+    [DllImport("user32.dll")]
     private static extern bool GetWindowRect(IntPtr hWnd, out RECT lpRect);
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmGetWindowAttribute(IntPtr hwnd, int dwAttribute, out RECT pvAttribute, int cbAttribute);
 
     [DllImport("user32.dll")]
     private static extern int GetWindowLong(IntPtr hWnd, int nIndex);
@@ -98,7 +134,7 @@ public partial class TaskbarOverlayWindow : Window
     public TaskbarOverlayWindow()
     {
         InitializeComponent();
-        _anchorTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(900) };
+        _anchorTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(350) };
         _anchorTimer.Tick += (_, _) => RepositionOverTaskbar();
         SourceInitialized += OnSourceInitialized;
     }
@@ -262,6 +298,12 @@ public partial class TaskbarOverlayWindow : Window
             return;
         }
 
+        if (IsFullscreenCoveringTaskbar(taskbar))
+        {
+            if (IsVisible) Hide();
+            return;
+        }
+
         IntPtr trayNotify = FindWindowEx(taskbar, IntPtr.Zero, "TrayNotifyWnd", null);
         RECT anchorRect = tbRect;
         if (trayNotify != IntPtr.Zero && GetWindowRect(trayNotify, out RECT tnRect) && tnRect.Right > tnRect.Left)
@@ -304,6 +346,56 @@ public partial class TaskbarOverlayWindow : Window
         var hwnd = new WindowInteropHelper(this).Handle;
         SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
     }
+
+    private static bool IsFullscreenCoveringTaskbar(IntPtr taskbar)
+    {
+        IntPtr fg = GetForegroundWindow();
+        if (fg == IntPtr.Zero || fg == taskbar || !IsWindowVisible(fg) || IsIconic(fg))
+        {
+            return false;
+        }
+
+        GetWindowThreadProcessId(fg, out uint fgPid);
+        if (fgPid == (uint)Environment.ProcessId)
+        {
+            return false;
+        }
+
+        var cls = new StringBuilder(128);
+        GetClassName(fg, cls, cls.Capacity);
+        string className = cls.ToString();
+        if (className is "Progman" or "WorkerW" or "Shell_TrayWnd" or "Shell_SecondaryTrayWnd")
+        {
+            return false;
+        }
+
+        IntPtr tbMonitor = MonitorFromWindow(taskbar, MONITOR_DEFAULTTONEAREST);
+        IntPtr fgMonitor = MonitorFromWindow(fg, MONITOR_DEFAULTTONEAREST);
+        if (tbMonitor == IntPtr.Zero || fgMonitor != tbMonitor)
+        {
+            return false;
+        }
+
+        var mi = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
+        if (!GetMonitorInfo(tbMonitor, ref mi))
+        {
+            return false;
+        }
+
+        if (DwmGetWindowAttribute(fg, DWMWA_EXTENDED_FRAME_BOUNDS, out RECT fgRect, Marshal.SizeOf<RECT>()) != 0 &&
+            !GetWindowRect(fg, out fgRect))
+        {
+            return false;
+        }
+
+        return IsWindowCoveringMonitor(fgRect, mi.rcMonitor);
+    }
+
+    internal static bool IsWindowCoveringMonitor(RECT winRect, RECT monitorRect) =>
+        winRect.Left <= monitorRect.Left + 2 &&
+        winRect.Top <= monitorRect.Top + 2 &&
+        winRect.Right >= monitorRect.Right - 2 &&
+        winRect.Bottom >= monitorRect.Bottom - 2;
 
     private static Geometry GetGeometry(DeviceKind kind) => kind switch
     {

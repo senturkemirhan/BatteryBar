@@ -172,4 +172,17 @@ public class EstimatorAndConfigTests
         sleeping[10] = 0x00 ^ 0xFF;
         Assert.Null(RealtekMchoseProvider.ParseFeatureResponse(sleeping));
     }
+
+    [Fact]
+    public void FullscreenDetection_DistinguishesMaximizedFromBorderlessFullscreen()
+    {
+        var monitor = new TaskbarOverlayWindow.RECT { Left = 0, Top = 0, Right = 1920, Bottom = 1080 };
+        var normalMaximized = new TaskbarOverlayWindow.RECT { Left = 0, Top = 0, Right = 1920, Bottom = 1020 };
+        var borderlessGame = new TaskbarOverlayWindow.RECT { Left = 0, Top = 0, Right = 1920, Bottom = 1080 };
+        var windowed = new TaskbarOverlayWindow.RECT { Left = 100, Top = 80, Right = 1380, Bottom = 800 };
+
+        Assert.False(TaskbarOverlayWindow.IsWindowCoveringMonitor(normalMaximized, monitor));
+        Assert.False(TaskbarOverlayWindow.IsWindowCoveringMonitor(windowed, monitor));
+        Assert.True(TaskbarOverlayWindow.IsWindowCoveringMonitor(borderlessGame, monitor));
+    }
 }
